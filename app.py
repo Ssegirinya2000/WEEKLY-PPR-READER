@@ -875,7 +875,7 @@ if uploaded_file:
     
     st.markdown("""
     <div class="footer">
-        <strong>Developed by Steven Ssegirinya</strong> • Data Assistant • Kalangala Health Centre IV<br>
+        <strong>Developed by Steven Ssegirinya and Deborah Kirabo</strong> • Data Assistant • Kalangala Health Centre IV<br>
         <span style="font-size: 0.8rem;">Version 2.0 • Data for decision making • NLIC indicators included</span>
     </div>
     """, unsafe_allow_html=True)
