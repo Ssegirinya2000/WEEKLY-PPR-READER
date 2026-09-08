@@ -263,6 +263,165 @@ st.markdown("""
         border-radius: 5px;
         margin: 1rem 0;
     }
+    
+    /* ========================= */
+    /* IMPROVED TAB STYLING */
+    /* ========================= */
+    
+    /* Main tabs container */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 4px;
+        background-color: #f0f2f6;
+        padding: 6px;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border: 1px solid #d0d0d0;
+    }
+    
+    /* Individual tab buttons - default state */
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 8px;
+        padding: 10px 24px;
+        font-weight: 700;
+        font-size: 1rem;
+        background-color: transparent;
+        color: #1a1a1a !important;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Tab text - default state (BOLD DARK) */
+    .stTabs [data-baseweb="tab"] p {
+        color: #1a1a1a !important;
+        font-weight: 700 !important;
+        font-size: 1rem !important;
+    }
+    
+    /* Tab icons - default state */
+    .stTabs [data-baseweb="tab"] svg {
+        fill: #1a1a1a !important;
+        opacity: 0.8;
+    }
+    
+    /* Hover state for tabs */
+    .stTabs [data-baseweb="tab"]:hover {
+        background-color: #e8f5e9 !important;
+        border-color: #4caf50 !important;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(26, 95, 58, 0.15);
+    }
+    
+    .stTabs [data-baseweb="tab"]:hover p {
+        color: #1a5f3a !important;
+    }
+    
+    .stTabs [data-baseweb="tab"]:hover svg {
+        fill: #1a5f3a !important;
+        opacity: 1;
+    }
+    
+    /* Active/Selected tab */
+    .stTabs [data-baseweb="tab"][aria-selected="true"] {
+        background-color: #1a5f3a !important;
+        border-color: #1a5f3a !important;
+        box-shadow: 0 4px 12px rgba(26, 95, 58, 0.3);
+    }
+    
+    .stTabs [data-baseweb="tab"][aria-selected="true"] p {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }
+    
+    .stTabs [data-baseweb="tab"][aria-selected="true"] svg {
+        fill: #ffffff !important;
+        opacity: 1;
+    }
+    
+    /* Focus state (accessibility) */
+    .stTabs [data-baseweb="tab"]:focus {
+        outline: 2px solid #1a5f3a;
+        outline-offset: 2px;
+    }
+    
+    /* ========================= */
+    /* SUB-TABS STYLING */
+    /* ========================= */
+    
+    /* Sub-tabs container */
+    .stTabs [data-baseweb="tab-list"] [data-baseweb="tab-list"] {
+        background-color: #fafafa;
+        border: 1px solid #e0e0e0;
+    }
+    
+    /* Sub-tab default state */
+    .stTabs [data-baseweb="tab-list"] [data-baseweb="tab"] {
+        padding: 8px 18px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        background-color: transparent;
+        color: #1a1a1a !important;
+    }
+    
+    .stTabs [data-baseweb="tab-list"] [data-baseweb="tab"] p {
+        color: #1a1a1a !important;
+        font-weight: 600 !important;
+    }
+    
+    /* Sub-tab hover state */
+    .stTabs [data-baseweb="tab-list"] [data-baseweb="tab"]:hover {
+        background-color: #fff3e0 !important;
+        border-color: #bf360c !important;
+    }
+    
+    .stTabs [data-baseweb="tab-list"] [data-baseweb="tab"]:hover p {
+        color: #bf360c !important;
+    }
+    
+    /* Sub-tab active state */
+    .stTabs [data-baseweb="tab-list"] [data-baseweb="tab"][aria-selected="true"] {
+        background-color: #bf360c !important;
+        border-color: #bf360c !important;
+    }
+    
+    .stTabs [data-baseweb="tab-list"] [data-baseweb="tab"][aria-selected="true"] p {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }
+    
+    /* Patient list container */
+    .patient-list-container {
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid #1a5f3a;
+        margin: 1rem 0;
+    }
+    .patient-list-container-nlic {
+        background-color: #fff3e0;
+        border-left: 4px solid #bf360c;
+    }
+    
+    /* Button styling for download buttons */
+    .stButton button {
+        font-weight: 700 !important;
+        background-color: #1a5f3a !important;
+        color: white !important;
+        border: none !important;
+        padding: 0.5rem 1.5rem !important;
+        border-radius: 8px !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .stButton button:hover {
+        background-color: #0d4528 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(26, 95, 58, 0.3);
+    }
+    
+    .stButton button:active {
+        transform: translateY(0px);
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -522,6 +681,106 @@ def create_charts(data, start_date, end_date, nlic_data=None):
     
     return [fig1, fig2, fig3, fig4, fig5, fig6]
 
+def display_patient_list(df, title, columns_to_show=None, is_nlic=False):
+    """Display a patient list with download option"""
+    if df.empty:
+        st.warning(f"No {title} clients found for the selected period.")
+        return None
+    
+    # Select columns to display
+    if columns_to_show is None:
+        columns_to_show = ['ART', 'GD', 'Age', 'Age_Group']
+    
+    # Filter to available columns
+    available_cols = [col for col in columns_to_show if col in df.columns]
+    display_df = df[available_cols].copy()
+    
+    # Add NLIC specific columns if available
+    if is_nlic:
+        if 'TO' in df.columns and 'TO' in display_df.columns:
+            display_df['Transfer Out Date'] = df['TO'].dt.strftime('%d/%m/%Y')
+        if 'DD' in df.columns and 'DD' in display_df.columns:
+            display_df['Deceased Date'] = df['DD'].dt.strftime('%d/%m/%Y')
+        if 'RD' in df.columns and 'RD' in display_df.columns:
+            display_df['RD Date'] = df['RD'].dt.strftime('%d/%m/%Y')
+        if 'RD_90' in df.columns and 'RD_90' in display_df.columns:
+            display_df['90-Day Mark'] = df['RD_90'].dt.strftime('%d/%m/%Y')
+    
+    # Display count
+    st.markdown(f"**Total {title}: {len(df)} clients**")
+    
+    # Display table
+    st.dataframe(display_df, use_container_width=True)
+    
+    return display_df
+
+def create_excel_download(lost_followup_df, transfer_out_df, deceased_df, start_date, end_date):
+    """Create Excel workbook with multiple sheets"""
+    output = BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        # Sheet 1: Lost to Follow Up
+        if not lost_followup_df.empty:
+            lost_display = lost_followup_df[['ART', 'GD', 'Age', 'Age_Group', 'RD', 'RD_90']].copy()
+            lost_display['RD'] = lost_display['RD'].dt.strftime('%d/%m/%Y')
+            lost_display['RD_90'] = lost_display['RD_90'].dt.strftime('%d/%m/%Y')
+            lost_display.to_excel(writer, sheet_name='Lost to Follow Up', index=False)
+        else:
+            pd.DataFrame({'Message': ['No Lost to Follow Up clients found']}).to_excel(
+                writer, sheet_name='Lost to Follow Up', index=False
+            )
+        
+        # Sheet 2: Transfer Out
+        if not transfer_out_df.empty:
+            transfer_display = transfer_out_df[['ART', 'GD', 'Age', 'Age_Group', 'TO']].copy()
+            transfer_display['TO'] = transfer_display['TO'].dt.strftime('%d/%m/%Y')
+            transfer_display.to_excel(writer, sheet_name='Transfer Out', index=False)
+        else:
+            pd.DataFrame({'Message': ['No Transfer Out clients found']}).to_excel(
+                writer, sheet_name='Transfer Out', index=False
+            )
+        
+        # Sheet 3: Deceased
+        if not deceased_df.empty:
+            deceased_display = deceased_df[['ART', 'GD', 'Age', 'Age_Group', 'DD']].copy()
+            deceased_display['DD'] = deceased_display['DD'].dt.strftime('%d/%m/%Y')
+            deceased_display.to_excel(writer, sheet_name='Deceased', index=False)
+        else:
+            pd.DataFrame({'Message': ['No Deceased clients found']}).to_excel(
+                writer, sheet_name='Deceased', index=False
+            )
+        
+        # Sheet 4: Summary
+        summary_data = {
+            'Indicator': ['Transfer Out', 'Deceased', 'Lost to Follow Up', 'Total NLIC'],
+            'Count': [
+                len(transfer_out_df),
+                len(deceased_df),
+                len(lost_followup_df),
+                len(transfer_out_df) + len(deceased_df) + len(lost_followup_df)
+            ],
+            'Reporting Week': [f"{start_date.strftime('%d/%m/%Y')} - {end_date.strftime('%d/%m/%Y')}"] * 4
+        }
+        summary_df = pd.DataFrame(summary_data)
+        summary_df.to_excel(writer, sheet_name='Summary', index=False)
+        
+        # Format the Excel sheets (optional)
+        for sheet_name in writer.sheets:
+            worksheet = writer.sheets[sheet_name]
+            # Auto-adjust column widths
+            for column in worksheet.columns:
+                max_length = 0
+                column_letter = column[0].column_letter
+                for cell in column:
+                    try:
+                        if len(str(cell.value)) > max_length:
+                            max_length = len(str(cell.value))
+                    except:
+                        pass
+                adjusted_width = min(max_length + 2, 50)
+                worksheet.column_dimensions[column_letter].width = adjusted_width
+    
+    return output.getvalue()
+
 # =========================
 # Main Application
 # =========================
@@ -689,23 +948,22 @@ if uploaded_file:
         (df["TO"] >= start_date) & 
         (df["TO"] <= end_date) &
         (df["TO"].notna())
-    ]
+    ].copy()
     
     # 2. Deceased
     deceased = df[
         (df["DD"] >= start_date) & 
         (df["DD"] <= end_date) &
         (df["DD"].notna())
-    ]
+    ].copy()
     
     # 3. Lost to Follow Up
     # Clients whose RD makes 90 days in the reporting week
-    # RD + 90 days should fall within the reporting week
     lost_followup = df[
         (df["RD"].notna()) &
         (df["DD"].isna()) &  # Exclude those with DD (deceased)
         (df["TO"].isna() | (df["LD"] > df["TO"]))  # Include those who transferred out but came back
-    ]
+    ].copy()
     
     # Calculate the 90-day mark for each client
     lost_followup["RD_90"] = lost_followup["RD"] + pd.Timedelta(days=90)
@@ -720,154 +978,265 @@ if uploaded_file:
     total_nlic = pd.concat([transfer_out, deceased, lost_followup]).drop_duplicates(subset=["ART"])
     
     # =========================
-    # KPI Cards
+    # Tabs with Improved Styling
     # =========================
     
-    st.markdown("### 📊 Key Performance Indicators")
-    
-    col1, col2, col3, col4, col5, col6 = st.columns(6)
-    
-    with col1:
-        st.markdown(create_kpi_card("Appointments", len(appointment)), unsafe_allow_html=True)
-    with col2:
-        st.markdown(create_kpi_card("Missed", len(missed), "#f44336"), unsafe_allow_html=True)
-    with col3:
-        st.markdown(create_kpi_card("RTT", len(rtt), "#ff9800"), unsafe_allow_html=True)
-    with col4:
-        st.markdown(create_kpi_card("Tx New", len(txnew), "#2196f3"), unsafe_allow_html=True)
-    with col5:
-        st.markdown(create_kpi_card("Transfer In", len(transfer), "#9c27b0"), unsafe_allow_html=True)
-    with col6:
-        st.markdown(create_kpi_card("Refills", len(refill), "#4caf50"), unsafe_allow_html=True)
-    
-    st.markdown("<hr class='custom-divider'>", unsafe_allow_html=True)
-    
-    # NLIC KPI Cards
-    st.markdown("### ⚠️ NLIC (Net Loss In Care) Indicators")
-    
-    col1, col2, col3, col4 = st.columns(4)
-    
-    with col1:
-        st.markdown(create_kpi_card("Transfer Out", len(transfer_out), "#bf360c", True), unsafe_allow_html=True)
-    with col2:
-        st.markdown(create_kpi_card("Deceased", len(deceased), "#e65100", True), unsafe_allow_html=True)
-    with col3:
-        st.markdown(create_kpi_card("Lost to Follow Up", len(lost_followup), "#ff6d00", True), unsafe_allow_html=True)
-    with col4:
-        st.markdown(create_kpi_card("Total NLIC", len(total_nlic), "#d32f2f", True), unsafe_allow_html=True)
-    
-    st.markdown("<hr class='nlic-divider'>", unsafe_allow_html=True)
+    # Create tabs with clear, bold text
+    tab1, tab2, tab3 = st.tabs(["📊 Dashboard", "📋 Patient Lists", "📥 Download All"])
     
     # =========================
-    # Reporting Table
+    # TAB 1: Dashboard
     # =========================
-    
-    st.markdown("### 📋 Detailed Report")
-    
-    # Main report data
-    main_data = [
-        ["Appointment", *indicator_summary(appointment)],
-        ["Missed Appointment", *indicator_summary(missed)],
-        ["Followed Up", *indicator_summary(followup)],
-        ["RTT", *indicator_summary(rtt)],
-        ["Tx New", *indicator_summary(txnew)],
-        ["Transfer IN", *indicator_summary(transfer)],
-        ["Refills", *indicator_summary(refill)],
-        ["Total Initiated", *indicator_summary(total_initiated)]
-    ]
-    
-    # NLIC data
-    nlic_data = [
-        ["Transfer Out", *indicator_summary(transfer_out)],
-        ["Deceased", *indicator_summary(deceased)],
-        ["Lost to Follow Up", *indicator_summary(lost_followup)],
-        ["Total NLIC", *indicator_summary(total_nlic)]
-    ]
-    
-    # Combine with separator
-    combined_data = main_data + [["---", "", "", "", "", ""]] + nlic_data
-    
-    report = pd.DataFrame(
-        combined_data,
-        columns=["Data", "Ped Male", "Adult Male", "Ped Female", "Adult Female", "Total"]
-    )
-    
-    # Display styled table
-    st.markdown(create_styled_table(report), unsafe_allow_html=True)
-    
-    st.markdown("<hr class='custom-divider'>", unsafe_allow_html=True)
-    
-    # =========================
-    # Charts
-    # =========================
-    
-    st.markdown("### 📊 Visual Analytics")
-    
-    # Create NLIC DataFrame for charts
-    nlic_df = pd.DataFrame(
-        nlic_data,
-        columns=["Data", "Ped Male", "Adult Male", "Ped Female", "Adult Female", "Total"]
-    )
-    
-    # Create and display charts
-    charts = create_charts(report, start_date, end_date, nlic_df)
-    
-    # Display charts in a grid
-    chart_cols = st.columns(2)
-    
-    for i, fig in enumerate(charts):
-        with chart_cols[i % 2]:
-            st.plotly_chart(fig, use_container_width=True)
-    
-    st.markdown("<hr class='custom-divider'>", unsafe_allow_html=True)
-    
-    # =========================
-    # Download Options
-    # =========================
-    
-    st.markdown("### 📥 Download Reports")
-    
-    col1, col2, col3 = st.columns(3)
-    
-    with col1:
-        # CSV Download
-        csv_data = report.to_csv(index=False)
-        st.download_button(
-            label="📄 Download CSV",
-            data=csv_data,
-            file_name=f"ART_Report_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
-    
-    with col2:
-        # Excel Download
-        output = BytesIO()
-        with pd.ExcelWriter(output, engine='openpyxl') as writer:
-            report.to_excel(writer, sheet_name='ART Report', index=False)
-        excel_data = output.getvalue()
+    with tab1:
+        # KPI Cards
+        st.markdown("### 📊 Key Performance Indicators")
         
+        col1, col2, col3, col4, col5, col6 = st.columns(6)
+        
+        with col1:
+            st.markdown(create_kpi_card("Appointments", len(appointment)), unsafe_allow_html=True)
+        with col2:
+            st.markdown(create_kpi_card("Missed", len(missed), "#f44336"), unsafe_allow_html=True)
+        with col3:
+            st.markdown(create_kpi_card("RTT", len(rtt), "#ff9800"), unsafe_allow_html=True)
+        with col4:
+            st.markdown(create_kpi_card("Tx New", len(txnew), "#2196f3"), unsafe_allow_html=True)
+        with col5:
+            st.markdown(create_kpi_card("Transfer In", len(transfer), "#9c27b0"), unsafe_allow_html=True)
+        with col6:
+            st.markdown(create_kpi_card("Refills", len(refill), "#4caf50"), unsafe_allow_html=True)
+        
+        st.markdown("<hr class='custom-divider'>", unsafe_allow_html=True)
+        
+        # NLIC KPI Cards
+        st.markdown("### ⚠️ NLIC (Net Loss In Care) Indicators")
+        
+        col1, col2, col3, col4 = st.columns(4)
+        
+        with col1:
+            st.markdown(create_kpi_card("Transfer Out", len(transfer_out), "#bf360c", True), unsafe_allow_html=True)
+        with col2:
+            st.markdown(create_kpi_card("Deceased", len(deceased), "#e65100", True), unsafe_allow_html=True)
+        with col3:
+            st.markdown(create_kpi_card("Lost to Follow Up", len(lost_followup), "#ff6d00", True), unsafe_allow_html=True)
+        with col4:
+            st.markdown(create_kpi_card("Total NLIC", len(total_nlic), "#d32f2f", True), unsafe_allow_html=True)
+        
+        st.markdown("<hr class='nlic-divider'>", unsafe_allow_html=True)
+        
+        # Reporting Table
+        st.markdown("### 📋 Detailed Report")
+        
+        # Main report data
+        main_data = [
+            ["Appointment", *indicator_summary(appointment)],
+            ["Missed Appointment", *indicator_summary(missed)],
+            ["Followed Up", *indicator_summary(followup)],
+            ["RTT", *indicator_summary(rtt)],
+            ["Tx New", *indicator_summary(txnew)],
+            ["Transfer IN", *indicator_summary(transfer)],
+            ["Refills", *indicator_summary(refill)],
+            ["Total Initiated", *indicator_summary(total_initiated)]
+        ]
+        
+        # NLIC data
+        nlic_data = [
+            ["Transfer Out", *indicator_summary(transfer_out)],
+            ["Deceased", *indicator_summary(deceased)],
+            ["Lost to Follow Up", *indicator_summary(lost_followup)],
+            ["Total NLIC", *indicator_summary(total_nlic)]
+        ]
+        
+        # Combine with separator
+        combined_data = main_data + [["---", "", "", "", "", ""]] + nlic_data
+        
+        report = pd.DataFrame(
+            combined_data,
+            columns=["Data", "Ped Male", "Adult Male", "Ped Female", "Adult Female", "Total"]
+        )
+        
+        # Display styled table
+        st.markdown(create_styled_table(report), unsafe_allow_html=True)
+        
+        st.markdown("<hr class='custom-divider'>", unsafe_allow_html=True)
+        
+        # Charts
+        st.markdown("### 📊 Visual Analytics")
+        
+        # Create NLIC DataFrame for charts
+        nlic_df = pd.DataFrame(
+            nlic_data,
+            columns=["Data", "Ped Male", "Adult Male", "Ped Female", "Adult Female", "Total"]
+        )
+        
+        # Create and display charts
+        charts = create_charts(report, start_date, end_date, nlic_df)
+        
+        # Display charts in a grid
+        chart_cols = st.columns(2)
+        
+        for i, fig in enumerate(charts):
+            with chart_cols[i % 2]:
+                st.plotly_chart(fig, use_container_width=True)
+    
+    # =========================
+    # TAB 2: Patient Lists
+    # =========================
+    with tab2:
+        st.markdown("### 📋 NLIC Patient Lists")
+        st.markdown("View and export patient-level data for NLIC indicators")
+        
+        # Sub-tabs for each NLIC category with improved styling
+        sub_tab1, sub_tab2, sub_tab3 = st.tabs(["🔴 Lost to Follow Up", "🟠 Transfer Out", "⚫ Deceased"])
+        
+        with sub_tab1:
+            st.markdown("""
+            <div class="patient-list-container patient-list-container-nlic">
+                <h4>🔴 Lost to Follow Up Clients</h4>
+                <p>Clients whose RD (Return Date) makes 90 days in the reporting week.</p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            lost_display = display_patient_list(
+                lost_followup, 
+                "Lost to Follow Up", 
+                ['ART', 'GD', 'Age', 'Age_Group', 'RD', 'RD_90'],
+                is_nlic=True
+            )
+            
+            if lost_display is not None:
+                # Individual download for Lost to Follow Up
+                csv_data = lost_display.to_csv(index=False)
+                st.download_button(
+                    label="📄 Download Lost to Follow Up List (CSV)",
+                    data=csv_data,
+                    file_name=f"Lost_to_Follow_Up_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+        
+        with sub_tab2:
+            st.markdown("""
+            <div class="patient-list-container patient-list-container-nlic">
+                <h4>🟠 Transfer Out Clients</h4>
+                <p>Clients who transferred out during the reporting week.</p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            transfer_display = display_patient_list(
+                transfer_out, 
+                "Transfer Out", 
+                ['ART', 'GD', 'Age', 'Age_Group', 'TO'],
+                is_nlic=True
+            )
+            
+            if transfer_display is not None:
+                csv_data = transfer_display.to_csv(index=False)
+                st.download_button(
+                    label="📄 Download Transfer Out List (CSV)",
+                    data=csv_data,
+                    file_name=f"Transfer_Out_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+        
+        with sub_tab3:
+            st.markdown("""
+            <div class="patient-list-container patient-list-container-nlic">
+                <h4>⚫ Deceased Clients</h4>
+                <p>Clients reported deceased during the reporting week.</p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            deceased_display = display_patient_list(
+                deceased, 
+                "Deceased", 
+                ['ART', 'GD', 'Age', 'Age_Group', 'DD'],
+                is_nlic=True
+            )
+            
+            if deceased_display is not None:
+                csv_data = deceased_display.to_csv(index=False)
+                st.download_button(
+                    label="📄 Download Deceased List (CSV)",
+                    data=csv_data,
+                    file_name=f"Deceased_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+    
+    # =========================
+    # TAB 3: Download All
+    # =========================
+    with tab3:
+        st.markdown("### 📥 Download All NLIC Patient Lists")
+        st.markdown("Download all NLIC patient lists in a single Excel workbook with separate sheets.")
+        
+        # Summary of what will be downloaded
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            st.info(f"**Lost to Follow Up**\n\n{len(lost_followup)} clients")
+        with col2:
+            st.info(f"**Transfer Out**\n\n{len(transfer_out)} clients")
+        with col3:
+            st.info(f"**Deceased**\n\n{len(deceased)} clients")
+        
+        st.markdown("---")
+        
+        # Create Excel workbook
+        excel_data = create_excel_download(lost_followup, transfer_out, deceased, start_date, end_date)
+        
+        # Download button
         st.download_button(
-            label="📊 Download Excel",
+            label="📊 Download All NLIC Lists (Excel)",
             data=excel_data,
-            file_name=f"ART_Report_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.xlsx",
+            file_name=f"NLIC_Patient_Lists_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            use_container_width=True
+            use_container_width=True,
+            help="Download an Excel file with separate sheets for Lost to Follow Up, Transfer Out, and Deceased clients"
         )
-    
-    with col3:
-        # Summary statistics for download
-        summary = report.copy()
-        summary['Week'] = f"{start_date.strftime('%d/%m/%Y')} - {end_date.strftime('%d/%m/%Y')}"
-        summary_data = summary.to_csv(index=False)
         
-        st.download_button(
-            label="📈 Download Summary",
-            data=summary_data,
-            file_name=f"ART_Summary_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
+        # Additional information
+        st.markdown("""
+        <div class="info-box">
+            <strong>📋 Excel Workbook Contents:</strong><br>
+            • <strong>Lost to Follow Up</strong> - Clients whose RD makes 90 days in the reporting week<br>
+            • <strong>Transfer Out</strong> - Clients who transferred out during the reporting week<br>
+            • <strong>Deceased</strong> - Clients reported deceased during the reporting week<br>
+            • <strong>Summary</strong> - Summary statistics for all NLIC indicators
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Preview of what's included
+        with st.expander("📊 Preview Excel Workbook Structure"):
+            st.markdown("""
+            **Lost to Follow Up Sheet:**
+            - ART Number
+            - Gender
+            - Age
+            - Age Group
+            - RD Date
+            - 90-Day Mark
+            
+            **Transfer Out Sheet:**
+            - ART Number
+            - Gender
+            - Age
+            - Age Group
+            - Transfer Out Date
+            
+            **Deceased Sheet:**
+            - ART Number
+            - Gender
+            - Age
+            - Age Group
+            - Deceased Date
+            
+            **Summary Sheet:**
+            - Indicator
+            - Count
+            - Reporting Week
+            """)
     
     # =========================
     # Footer
@@ -875,7 +1244,7 @@ if uploaded_file:
     
     st.markdown("""
     <div class="footer">
-        <strong>Developed by Steven Ssegirinya and Deborah Kirabo</strong> • Data Assistant • Kalangala Health Centre IV<br>
+        <strong>Developed by Steven Ssegirinya</strong> • Data Assistant • Kalangala Health Centre IV<br>
         <span style="font-size: 0.8rem;">Version 2.0 • Data for decision making • NLIC indicators included</span>
     </div>
     """, unsafe_allow_html=True)
@@ -942,7 +1311,7 @@ else:
     
     st.markdown("""
     <div class="footer">
-        <strong>Developed by Steven Ssegirinya and Deborah Kirabo</strong> • Data Assistants • Kalangala Health Centre IV<br>
+        <strong>Developed by Steven Ssegirinya</strong> • Data Assistant • Kalangala Health Centre IV<br>
         <span style="font-size: 0.8rem;">Version 2.0 • Upload data to get started</span>
     </div>
     """, unsafe_allow_html=True)
